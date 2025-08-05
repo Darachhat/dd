@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CategoryEnum;
 use App\Models\ContactRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rules\Enum;
 use Inertia\Inertia;
 
 class ContactController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Contact');
+        return Inertia::render('Contact', ['categoryOptions' => CategoryEnum::options(),]);
     }
 
     public function store(Request $request)
@@ -20,7 +22,7 @@ class ContactController extends Controller
             'email' => 'required|email',
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'category' => 'required|in:Design,Video,Website',
+            'category' => ['required', new  Enum(CategoryEnum::class)],
             'message' => 'required|string|max:1000',
         ]);
 
@@ -43,7 +45,6 @@ class ContactController extends Controller
                 }
             );
         } catch (\Exception $e) {
-            // Log the error but don't fail the request
             \Log::error('Failed to send contact email: ' . $e->getMessage());
         }
 

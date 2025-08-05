@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CategoryEnum;
+use App\Enums\DesignSubcategoryEnum;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -12,23 +14,30 @@ class ProjectController extends Controller
     {
         $subcategory = $request->get('subcategory', 'all');
 
-        $query = Project::where('category', 'Design');
+        $query = Project::byCategory(CategoryEnum::DESIGN);
 
         if ($subcategory !== 'all') {
-            $query->where('subcategory', $subcategory);
+            try{
+                $subcategoryEnum = DesignSubcategoryEnum::from($subcategory);
+                $query->bySubcategory($subcategoryEnum);
+            }  catch (\ValueError $e) {
+                // Invalid subcategory, redirect to all
+                return redirect()->route('design');
+            }
         }
 
         $projects = $query->latest()->paginate(20);
 
         return Inertia::render('Design', [
             'projects' => $projects,
-            'currentSubcategory' => $subcategory
+            'currentSubcategory' => $subcategory,
+            'subcategoryOptions' => DesignSubcategoryEnum::options(),
         ]);
     }
 
     public function video()
     {
-        $projects = Project::where('category', 'Video')->latest()->paginate(20);
+        $projects = Project::byCategory(CategoryEnum::VIDEO)->latest()->paginate(20);
 
         return Inertia::render('Video', [
             'projects' => $projects
@@ -37,7 +46,7 @@ class ProjectController extends Controller
 
     public function website()
     {
-        $projects = Project::where('category', 'Website')->latest()->paginate(20);
+        $projects = Project::byCategory(CategoryEnum::WEBSITE)->latest()->paginate(20);
 
         return Inertia::render('Website', [
             'projects' => $projects
