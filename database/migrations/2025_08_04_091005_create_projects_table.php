@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description');
             $table->enum('category', ['Design', 'Video', 'Website']);
-            $table->string('subcategory')->nullable(); // for design: posters, banners, social-media
+            $table->string('subcategory')->nullable();
             $table->string('image_path')->nullable();
             $table->string('video_path')->nullable();
             $table->boolean('is_featured')->default(false);
