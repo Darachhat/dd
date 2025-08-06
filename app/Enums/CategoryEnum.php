@@ -32,4 +32,12 @@ enum CategoryEnum: string
             self::WEBSITE => 'Website',
         };
     }
+    public function description(): string
+    {
+        return match($this) {
+            self::DESIGN => 'Posters, banners, social media graphics',
+            self::VIDEO => 'Motion graphics, video editing, promotional videos',
+            self::WEBSITE => 'UX/UI design, website templates, web development',
+        };
+    }
 }

@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CategoryEnum;
-use App\Models\ContactRequest;
+use App\Http\Requests\ContactRequest;
+use App\Models\Contact;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules\Enum;
@@ -16,17 +17,13 @@ class ContactController extends Controller
         return Inertia::render('Contact', ['categoryOptions' => CategoryEnum::options(),]);
     }
 
-    public function store(Request $request)
+    public function store(ContactRequest $request)
     {
-        $validated = $request->validate([
-            'email' => 'required|email',
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'category' => ['required', new  Enum(CategoryEnum::class)],
-            'message' => 'required|string|max:1000',
-        ]);
+        // Get validated data from the request
+        $validated = $request->validated();
 
-        $contactRequest = ContactRequest::create($validated);
+        // Create contact request
+        $contactRequest = Contact::create($validated);
 
         // Send email to admin
         try {

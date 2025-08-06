@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('projects', function (Blueprint $table) {
@@ -14,13 +17,14 @@ return new class extends Migration
             $table->text('description');
             $table->enum('category', ['Design', 'Video', 'Website']);
             $table->string('subcategory')->nullable();
-            $table->string('image_path')->nullable();
-            $table->string('video_path')->nullable();
             $table->boolean('is_featured')->default(false);
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('projects');
