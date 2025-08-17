@@ -2,6 +2,10 @@
 
 namespace App\Enums;
 
+
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+#[TypeScript]
 enum CategoryEnum: string
 {
     case DESIGN = 'Design';
