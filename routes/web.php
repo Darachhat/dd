@@ -33,7 +33,26 @@ Route::get('/website', [ProjectController::class, 'website'])->name('website');
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/test', function () {
+    $project = \App\Models\Project::with('media')->first();
 
+    if (!$project) {
+        return response()->json(['error' => 'No projects found']);
+    }
+
+    try {
+        $projectData = \App\Data\ProjectData::fromModel($project);
+        return response()->json([
+            'success' => true,
+            'data' => $projectData->toArray()
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+    }
+});
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

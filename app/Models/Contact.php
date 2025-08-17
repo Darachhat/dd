@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CategoryEnum;
-use App\Enums\ContactRequestStatusEnum;
+use App\Enums\ContactStatusEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,9 +24,9 @@ class Contact extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'category' => CategoryEnum::class,
-        'status' => ContactRequestStatusEnum::class,
+        'status' => ContactStatusEnum::class,
     ];
-    public function scopeByStatus($query, ContactRequestStatusEnum $status)
+    public function scopeByStatus($query, ContactStatusEnum $status)
     {
         return $query->where('status', $status);
     }

@@ -40,10 +40,6 @@ class Project extends Model implements HasMedia
         $this->addMediaCollection('videos')
             ->acceptsMimeTypes(['video/mp4', 'video/avi', 'video/mov', 'video/wmv', 'video/webm'])
             ->singleFile(false); // Allow multiple files
-
-        $this->addMediaCollection('thumbnails')
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
-            ->singleFile(false);
     }
 
     // Define media conversions (for image optimization)
@@ -53,7 +49,7 @@ class Project extends Model implements HasMedia
             ->width(300)
             ->height(300)
             ->sharpen(10)
-            ->performOnCollections('images', 'thumbnails');
+            ->performOnCollections('images');
 
         $this->addMediaConversion('large')
             ->width(1200)
@@ -77,11 +73,6 @@ class Project extends Model implements HasMedia
     public function getVideosAttribute()
     {
         return $this->getMedia('videos');
-    }
-
-    public function getThumbnailsAttribute()
-    {
-        return $this->getMedia('thumbnails');
     }
 
     public function getFirstImageAttribute()
@@ -117,7 +108,7 @@ class Project extends Model implements HasMedia
             return [
                 'id' => $media->id,
                 'url' => $media->getUrl(),
-                'thumb' => $media->getUrl('thumb'),
+                'thumb' => $media->hasGeneratedConversion('thumb') ? $media->getUrl('thumb') : $media->getUrl(),
                 'name' => $media->name,
                 'size' => $media->size,
                 'mime_type' => $media->mime_type,

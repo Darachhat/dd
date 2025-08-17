@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\PaginatedResponseData;
+use App\Data\ProjectData;
 use App\Enums\CategoryEnum;
 use App\Enums\DesignSubcategoryEnum;
 use App\Models\Project;
@@ -27,24 +29,11 @@ class ProjectController extends Controller
 
         $projects = $query->latest()->paginate(20);
 
-        // Transform projects to include media URLs
-        $projects->getCollection()->transform(function ($project) {
-            return [
-                'id' => $project->id,
-                'title' => $project->title,
-                'description' => $project->description,
-                'category' => $project->category,
-                'subcategory' => $project->subcategory,
-                'is_featured' => $project->is_featured,
-                'images' => $project->getMediaUrls('images'),
-                'videos' => $project->getMediaUrls('videos'),
-                'first_image' => $project->getFirstMedia('images')?->getUrl(),
-                'first_image_thumb' => $project->getFirstMedia('images')?->getUrl('thumb'),
-            ];
-        });
+        // Convert to DTOs
+        $projectsData = PaginatedResponseData::fromPaginator($projects);
 
         return Inertia::render('Design', [
-            'projects' => $projects,
+            'projects' => $projectsData,
             'currentSubcategory' => $subcategory,
             'subcategoryOptions' => DesignSubcategoryEnum::options(),
             'categoryInfo' => [
@@ -61,23 +50,10 @@ class ProjectController extends Controller
             ->latest()
             ->paginate(20);
 
-        $projects->getCollection()->transform(function ($project) {
-            return [
-                'id' => $project->id,
-                'title' => $project->title,
-                'description' => $project->description,
-                'category' => $project->category,
-                'is_featured' => $project->is_featured,
-                'images' => $project->getMediaUrls('images'),
-                'videos' => $project->getMediaUrls('videos'),
-                'first_video' => $project->getFirstMedia('videos')?->getUrl(),
-                'first_image' => $project->getFirstMedia('images')?->getUrl(),
-                'first_image_thumb' => $project->getFirstMedia('images')?->getUrl('thumb'),
-            ];
-        });
+        $projectsData = PaginatedResponseData::fromPaginator($projects, ProjectData::class);
 
         return Inertia::render('Video', [
-            'projects' => $projects,
+            'projects' => $projectsData,
             'categoryInfo' => [
                 'title' => 'Video Projects',
                 'description' => CategoryEnum::VIDEO->description(),
@@ -92,19 +68,7 @@ class ProjectController extends Controller
             ->latest()
             ->paginate(20);
 
-        $projects->getCollection()->transform(function ($project) {
-            return [
-                'id' => $project->id,
-                'title' => $project->title,
-                'description' => $project->description,
-                'category' => $project->category,
-                'is_featured' => $project->is_featured,
-                'images' => $project->getMediaUrls('images'),
-                'videos' => $project->getMediaUrls('videos'),
-                'first_image' => $project->getFirstMedia('images')?->getUrl(),
-                'first_image_thumb' => $project->getFirstMedia('images')?->getUrl('thumb'),
-            ];
-        });
+        $projectsData = PaginatedResponseData::fromPaginator($projects, ProjectData::class);
 
         return Inertia::render('Website', [
             'projects' => $projects,
