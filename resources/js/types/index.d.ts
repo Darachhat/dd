@@ -2,24 +2,7 @@ import { LucideIcon } from 'lucide-react';
 import type { Config } from 'ziggy-js';
 import './generated';
 
-// Re-export the generated types with proper structure
-export namespace App {
-    export namespace Data {
-        export type ContactData = App.Data.ContactData;
-        export type MediaData = App.Data.MediaData;
-        export type PaginatedResponseData = App.Data.PaginatedResponseData;
-        export type PaginationMetaData = App.Data.PaginationMetaData;
-        export type ProjectData = App.Data.ProjectData;
-    }
 
-    export namespace Enums {
-        export type CategoryEnum = App.Enums.CategoryEnum;
-        export type ContactStatusEnum = App.Enums.ContactStatusEnum;
-        export type DesignSubcategoryEnum = App.Enums.DesignSubcategoryEnum;
-    }
-}
-
-// Additional custom types for your application
 export interface PageProps {
     auth: {
         user: {
@@ -34,9 +17,11 @@ export interface PageProps {
     };
 }
 
-export interface InertiaProps<T = {}> extends PageProps {
-    [key: string]: any;
+export interface InertiaProps<T = Record<string, unknown>> extends PageProps {
+    props?: T;
+    [key: string]: unknown;
 }
+
 
 // Utility types
 export type ApiResponse<T> = {
@@ -83,6 +68,6 @@ export interface User {
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    [key: string]: unknown;
 }
 

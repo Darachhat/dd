@@ -35,14 +35,14 @@ class Project extends Model implements HasMedia
     {
         $this->addMediaCollection('images')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
-            ->singleFile(false); // Allow multiple files
+            ->singleFile(false);
 
         $this->addMediaCollection('videos')
             ->acceptsMimeTypes(['video/mp4', 'video/avi', 'video/mov', 'video/wmv', 'video/webm'])
-            ->singleFile(false); // Allow multiple files
+            ->singleFile(false);
     }
 
-    // Define media conversions (for image optimization)
+    // Define media conversions
     public function registerMediaConversions(Media $media = null): void
     {
         $this->addMediaConversion('thumb')
@@ -101,7 +101,7 @@ class Project extends Model implements HasMedia
         return $query->where('is_featured', true);
     }
 
-    // Helper method to get media URLs
+    //  get media URLs
     public function getMediaUrls(string $collection = 'images'): array
     {
         return $this->getMedia($collection)->map(function ($media) {
