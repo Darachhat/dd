@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\PaginatedResponseData;
 use App\Data\ProjectData;
 use App\Enums\CategoryEnum;
 use App\Enums\DesignSubcategoryEnum;
@@ -27,13 +26,10 @@ class ProjectController extends Controller
             }
         }
 
-        $projects = $query->latest()->paginate(20);
-
-        // Convert to DTOs
-        $projectsData = PaginatedResponseData::fromPaginator($projects);
+        $projects = ProjectData::collect($query->latest()->paginate(20));
 
         return Inertia::render('Design', [
-            'projects' => $projectsData,
+            'projects' => $projects,
             'currentSubcategory' => $subcategory,
             'subcategoryOptions' => DesignSubcategoryEnum::options(),
             'categoryInfo' => [
@@ -45,15 +41,16 @@ class ProjectController extends Controller
 
     public function video()
     {
-        $projects = Project::with('media')
-            ->byCategory(CategoryEnum::VIDEO)
-            ->latest()
-            ->paginate(20);
+        $projects = ProjectData::collect(
+            Project::with('media')
+                ->byCategory(CategoryEnum::VIDEO)
+                ->latest()
+                ->paginate(20)
+        );
 
-        $projectsData = PaginatedResponseData::fromPaginator($projects, ProjectData::class);
 
         return Inertia::render('Video', [
-            'projects' => $projectsData,
+            'projects' => $projects,
             'categoryInfo' => [
                 'title' => 'Video Projects',
                 'description' => CategoryEnum::VIDEO->description(),
@@ -63,12 +60,12 @@ class ProjectController extends Controller
 
     public function website()
     {
-        $projects = Project::with('media')
-            ->byCategory(CategoryEnum::WEBSITE)
-            ->latest()
-            ->paginate(20);
-
-        $projectsData = PaginatedResponseData::fromPaginator($projects, ProjectData::class);
+        $projects = ProjectData::collect(
+            Project::with('media')
+                ->byCategory(CategoryEnum::WEBSITE)
+                ->latest()
+                ->paginate(20)
+        );
 
         return Inertia::render('Website', [
             'projects' => $projects,

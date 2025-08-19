@@ -28,25 +28,13 @@ class MediaData extends Data
         public ?string $medium_url,
         public ?string $large_url,
         public ?Carbon $created_at,
-    ){}
+    ) {}
 
-    public static function from(...$payloads): static
-    {
-        // Handle Media model specifically
-        if (count($payloads) === 1 && $payloads[0] instanceof Media) {
-            return static::fromMedia($payloads[0]);
-        }
-
-        // Handle array data
-        if (count($payloads) === 1 && is_array($payloads[0])) {
-            return parent::from($payloads[0]);
-        }
-
-        return parent::from(...$payloads);
-    }
     private static function formatBytes(int $size, int $precision = 2): string
     {
-        if ($size === 0 ) return '0 B';
+        if ($size === 0) {
+            return '0 B';
+        }
 
         $base = log($size, 1024);
         $suffixes = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -71,5 +59,4 @@ class MediaData extends Data
             created_at: $media->created_at,
         );
     }
-
 }
