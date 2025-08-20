@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -17,18 +18,26 @@ class Project extends Model implements HasMedia
     protected $fillable = [
         'title',
         'description',
-        'category',
-        'subcategory',
+        'category_id',
+        'subcategory_id',
         'is_featured'
     ];
 
     protected $casts = [
-        'category' => CategoryEnum::class,
-        'subcategory' => DesignSubcategoryEnum::class,
         'is_featured' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function subcategory(): BelongsTo
+    {
+        return $this->belongsTo(Subcategory::class);
+    }
 
     // Define media collections
     public function registerMediaCollections(): void
@@ -86,14 +95,14 @@ class Project extends Model implements HasMedia
     }
 
     // Scope methods
-    public function scopeByCategory($query, CategoryEnum $category)
+    public function scopeInCategory($query, int $categoryId)
     {
-        return $query->where('category', $category);
+        return $query->where('category_id', $categoryId);
     }
 
-    public function scopeBySubcategory($query, DesignSubcategoryEnum $subcategory)
+    public function scopeInSubcategory($query, int $subcategoryId)
     {
-        return $query->where('subcategory', $subcategory);
+        return $query->where('subcategory', $subcategoryId);
     }
 
     public function scopeFeatured($query)
@@ -114,5 +123,19 @@ class Project extends Model implements HasMedia
                 'mime_type' => $media->mime_type,
             ];
         })->toArray();
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Project $project) {
+            if ($project->subcategory_id && $project->category_id) {
+                $sub = Subcategory::where('id', $project->subcategory_id)
+                    ->where('category_id', $project->category_id)
+                    ->exists();
+                if (! $sub) {
+                    throw new \RuntimeException('Subcategory does not belong to selected category.');
+                }
+            }
+        });
     }
 }

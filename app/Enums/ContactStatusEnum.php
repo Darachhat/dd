@@ -17,10 +17,16 @@ enum ContactStatusEnum: string
 
     public static function options(): array
     {
-        return [
-            self::NOT_YET->value => 'Not Yet',
-            self::DONE->value => 'Done',
-        ];
+        return collect(self::cases())
+            ->mapWithKeys(fn(self $c) => [$c->value => $c->label()])
+            ->toArray();
+    }
+    public function label(): string
+    {
+        return match($this) {
+            self::NOT_YET => 'Not Yet',
+            self::DONE    => 'Done',
+        };
     }
 
     public function color(): string
@@ -37,7 +43,15 @@ enum ContactStatusEnum: string
             self::NOT_YET => 'clock',
             self::DONE => 'check-circle',
         };
-
+    }
+    public function toArray(): array
+    {
+        return [
+            'value' => $this->value,
+            'label' => $this->label(),
+            'color' => $this->color(),
+            'icon'  => $this->icon(),
+        ];
     }
 
 }

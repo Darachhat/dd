@@ -5,73 +5,67 @@ namespace App\Http\Controllers;
 use App\Data\ProjectData;
 use App\Enums\CategoryEnum;
 use App\Enums\DesignSubcategoryEnum;
+use App\Models\Category;
 use App\Models\Project;
+use App\Models\Subcategory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class ProjectController extends Controller
 {
-    public function design(Request $request)
+    public function category(Request $request, string $category, ?string $subcategory = null)
     {
-        $subcategory = $request->get('subcategory', 'all');
+        $categoryModel = Category::whereRaw('LOWER(name) = ?', [mb_strtolower($category)])->firstOrFail();
 
-        $query = Project::with('media')->byCategory(CategoryEnum::DESIGN);
+        $query = Project::with('media')->where('category_id', $categoryModel->id);
 
-        if ($subcategory !== 'all') {
-            try {
-                $subcategoryEnum = DesignSubcategoryEnum::from($subcategory);
-                $query->bySubcategory($subcategoryEnum);
-            } catch (\ValueError $e) {
-                return redirect()->route('design')->with('error', 'Invalid subcategory selected.');
+        $activeSubcategory = null;
+
+        if ($subcategory){
+            $subModel = Subcategory::where('category_id', $categoryModel->id)
+                ->whereRaw('LOWER(name) = ?', [mb_strtolower($subcategory)])
+                ->first();
+
+            if (! $subModel){
+                return redirect()
+                    ->route('projects.category', ['category' => $category])
+                    ->with('error', 'Invalid subcategory selected.');
             }
+            $query->where('subcategory_id', $subModel->id);
+            $activeSubcategory = $subModel;
         }
 
-        $projects = ProjectData::collect($query->latest()->paginate(20));
+        $paginator = $query->latest()->paginate(20);
+        $projects = ProjectData::collect($paginator);
 
-        return Inertia::render('Design', [
+        $subcategoryOptions = Subcategory::where('category_id', $categoryModel->id)
+            ->active()
+            ->orderBy('name')
+            ->get()
+            ->map(fn($s) => [
+               'id' => $s->id,
+               'name' => $s->name,
+            ]);
+
+        return Inertia::render('Projects/Category', [
             'projects' => $projects,
-            'currentSubcategory' => $subcategory,
-            'subcategoryOptions' => DesignSubcategoryEnum::options(),
-            'categoryInfo' => [
-                'title' => 'Our Design Works',
-                'description' => CategoryEnum::DESIGN->description(),
+            'pagination' => [
+              'current_page' => $paginator->currentPage(),
+              'last_page' => $paginator->lastPage(),
+              'per_page' => $paginator->perPage(),
+              'total' => $paginator->total(),
             ],
-        ]);
-    }
-
-    public function video()
-    {
-        $projects = ProjectData::collect(
-            Project::with('media')
-                ->byCategory(CategoryEnum::VIDEO)
-                ->latest()
-                ->paginate(20)
-        );
-
-
-        return Inertia::render('Video', [
-            'projects' => $projects,
+            'currentCategory' => $categoryModel->name,
+            'currentSubcategory' => $activeSubcategory?->name,
+            'subcategoryOptions' => $subcategoryOptions,
             'categoryInfo' => [
-                'title' => 'Video Projects',
-                'description' => CategoryEnum::VIDEO->description(),
-            ],
-        ]);
-    }
-
-    public function website()
-    {
-        $projects = ProjectData::collect(
-            Project::with('media')
-                ->byCategory(CategoryEnum::WEBSITE)
-                ->latest()
-                ->paginate(20)
-        );
-
-        return Inertia::render('Website', [
-            'projects' => $projects,
-            'categoryInfo' => [
-                'title' => 'Website Designs',
-                'description' => CategoryEnum::WEBSITE->description(),
+                'title' => match (strtolower($categoryModel->name)) {
+                    'design' => 'Our Design Works',
+                    'video' => 'Video Projects',
+                    'website' => 'Website Designs',
+                    default => $categoryModel->name . ' Projects',
+                },
+                'description' => 'Project in ' . $categoryModel->name . ' category',
             ],
         ]);
     }

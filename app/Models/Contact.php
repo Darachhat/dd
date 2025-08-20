@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use App\Enums\CategoryEnum;
 use App\Enums\ContactStatusEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Contact extends Model
 {
@@ -15,7 +15,7 @@ class Contact extends Model
         'email',
         'name',
         'phone',
-        'category',
+        'category_id',
         'message',
         'status'
     ];
@@ -23,15 +23,19 @@ class Contact extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
-        'category' => CategoryEnum::class,
         'status' => ContactStatusEnum::class,
     ];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
     public function scopeByStatus($query, ContactStatusEnum $status)
     {
         return $query->where('status', $status);
     }
-    public function scopeByCategory($query, CategoryEnum $category)
+    public function scopeInCategory($query, int $categoryId)
     {
-        return $query->where('category', $category);
+        return $query->where('category_id', $categoryId);
     }
 }

@@ -1,8 +1,8 @@
 <?php
+
 namespace App\Data;
 
-use App\Enums\CategoryEnum;
-use App\Enums\DesignSubcategoryEnum;
+use App\Models\Project;
 use Carbon\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -21,13 +21,13 @@ class ProjectData extends Data
         public ?int $id,
         public string $title,
         public string $description,
-        public CategoryEnum $category,
-        public ?DesignSubcategoryEnum $subcategory,
+        public int $category_id,
+        public ?int $subcategory_id,
+        public ?CategoryData $category,
+        public ?SubcategoryData $subcategory,
         public bool $is_featured,
-        /** @var DataCollection<MediaData> */
         #[DataCollectionOf(MediaData::class)]
         public ?DataCollection $images,
-        /** @var DataCollection<MediaData> */
         #[DataCollectionOf(MediaData::class)]
         public ?DataCollection $videos,
         public ?MediaData $first_image,
@@ -36,26 +36,28 @@ class ProjectData extends Data
         public ?Carbon $updated_at,
     ) {}
 
-    public static function fromModel(\App\Models\Project $project): self
+    public static function fromModel(Project $project): self
     {
-        $project->load('media');
+        $project->load(['category','subcategory','media']);
 
         $images = new DataCollection(
             MediaData::class,
-            $project->getMedia('images')->map(fn($media) => MediaData::fromMedia($media))->all()
+            $project->getMedia('images')->map(fn($m) => MediaData::fromMedia($m))->all()
         );
 
         $videos = new DataCollection(
             MediaData::class,
-            $project->getMedia('videos')->map(fn($media) => MediaData::fromMedia($media))->all()
+            $project->getMedia('videos')->map(fn($m) => MediaData::fromMedia($m))->all()
         );
 
         return new self(
             id: $project->id,
             title: $project->title,
             description: $project->description,
-            category: $project->category,
-            subcategory: $project->subcategory,
+            category_id: $project->category_id,
+            subcategory_id: $project->subcategory_id,
+            category: $project->category ? CategoryData::fromModel($project->category) : null,
+            subcategory: $project->subcategory ? SubcategoryData::fromModel($project->subcategory) : null,
             is_featured: $project->is_featured,
             images: $images,
             videos: $videos,
@@ -70,14 +72,14 @@ class ProjectData extends Data
         );
     }
 
-    public function Model(): array
+    public function toModel(): array
     {
         return [
-            'title' => $this->title,
-            'description' => $this->description,
-            'category' => $this->category,
-            'subcategory' => $this->subcategory,
-            'is_featured' => $this->is_featured,
+            'title'          => $this->title,
+            'description'    => $this->description,
+            'category_id'    => $this->category_id,
+            'subcategory_id' => $this->subcategory_id,
+            'is_featured'    => $this->is_featured,
         ];
     }
 }
